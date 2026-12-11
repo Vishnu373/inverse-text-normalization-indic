@@ -40,6 +40,8 @@ cargo clippy --all-targets -- -D warnings
 cargo test
 ```
 
+To measure accuracy and speed on realistic sentences, run the [evaluation](README.md#step-7-run-the-evaluation). It is not a required check. Add a regression test for anything you fix because of it.
+
 ## Versioning
 
 Releases follow [semantic versioning](https://semver.org/). While the crate is `0.x`, bump the patch number (`0.1.1`) for compatible changes such as bug fixes, vocabulary, and grammar improvements. Bump the minor number (`0.2.0`) for anything that can break users' code, including adding an `AppError` variant or changing a public function.

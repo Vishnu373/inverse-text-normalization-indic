@@ -1,0 +1,102 @@
+# Malayalam ITN evaluation: category, source, text (tab separated).
+# {spoken=>written} marks a number and its correct output; all other text must stay unchanged.
+# Write answers by hand before running the ITN. Never copy them from its output.
+small	handwritten	{ഇരുപത്തി അഞ്ച്=>25} കുട്ടികൾ വന്നു.
+large	handwritten	ആകെ {ആയിരത്തി ഇരുനൂറ്റി അമ്പത്=>1250} രൂപയായി.
+lakh_crore	handwritten	കാറിന് {ഏഴര ലക്ഷം=>750000} രൂപയായി.
+decimal	handwritten	കുഞ്ഞിന് {മൂന്ന് പോയിൻ്റ് രണ്ട്=>3.2} കിലോ തൂക്കമുണ്ട്.
+fraction	handwritten	{മുക്കാൽ=>3/4} മണിക്കൂർ കാത്തിരുന്നു.
+variant	handwritten	കടയിൽ നിന്ന് {രണ്ടു=>2} പാക്കറ്റ് പാൽ വാങ്ങി.
+multiple	handwritten	രാവിലെ {രണ്ട്=>2} ഇഡ്ഡലിയും {മൂന്ന്=>3} ദോശയും കഴിച്ചു.
+unchanged	handwritten	എനിക്ക് ഒരു ചായ വേണം.
+unchanged	handwritten	എൻ്റെ കാൽ വേദനിക്കുന്നു.
+out_of_scope	handwritten	ഇന്ന് മൈനസ് {അഞ്ച്=>5} ഡിഗ്രി തണുപ്പാണ്.
+lakh_crore	handwritten	വീടിന് {നാൽപ്പത്തിയഞ്ച് ലക്ഷം=>4500000} രൂപ ചെലവായി.
+lakh_crore	handwritten	ബാങ്കിൽ നിന്ന് {പത്ത് ലക്ഷം=>1000000} രൂപ ലോൺ എടുത്തു.
+lakh_crore	handwritten	സ്ഥലം {ഒന്നര കോടി=>15000000} രൂപയ്ക്ക് വിറ്റു.
+lakh_crore	handwritten	ലോട്ടറിയിൽ {ഒരു കോടി=>10000000} രൂപ അടിച്ചു.
+lakh_crore	handwritten	സിനിമ ആദ്യ ദിവസം {അഞ്ച് കോടി=>50000000} രൂപ നേടി.
+lakh_crore	handwritten	അവൻ്റെ ശമ്പളം {ഒരു ലക്ഷത്തി ഇരുപതിനായിരം=>120000} രൂപയാണ്.
+decimal	handwritten	പനി {നൂറ്റി ഒന്ന് പോയിൻ്റ് അഞ്ച്=>101.5} ഡിഗ്രിയുണ്ട്.
+decimal	handwritten	എൻ്റെ സിജിപിഎ {എട്ട് പോയിൻ്റ് ആറ്=>8.6} ആണ്.
+decimal	handwritten	ആശുപത്രിയിലേക്ക് {നാല് പോയിൻ്റ് അഞ്ച്=>4.5} കിലോമീറ്ററുണ്ട്.
+decimal	handwritten	ഹീമോഗ്ലോബിൻ {പതിനൊന്ന് പോയിൻ്റ് രണ്ട്=>11.2} ആണ്.
+decimal	handwritten	ക്രിയാറ്റിനിൻ {പൂജ്യം പോയിൻ്റ് ഒമ്പത്=>0.9} ആണ്.
+decimal	handwritten	പലിശ {എട്ട് പോയിൻ്റ് ഏഴ് അഞ്ച്=>8.75} ശതമാനമാണ്.
+decimal	handwritten	ഭൂചലനം റിക്ടർ സ്കെയിലിൽ {ആറ് ദശാംശം നാല്=>6.4} രേഖപ്പെടുത്തി.
+decimal	handwritten	ഡോളറിൻ്റെ വില {എൺപത്തിയഞ്ച് പോയിൻ്റ് രണ്ട്=>85.2} രൂപയായി.
+fraction	handwritten	{അര=>1/2} ലിറ്റർ പാൽ തരൂ.
+fraction	handwritten	{കാൽ=>1/4} കിലോ വെളുത്തുള്ളി വാങ്ങണം.
+fraction	handwritten	{രണ്ടര=>2 1/2} മണിക്കൂർ യാത്രയുണ്ട്.
+fraction	handwritten	മാവിൽ {ഒന്നേകാൽ=>1 1/4} കപ്പ് വെള്ളം ഒഴിക്കണം.
+fraction	handwritten	{മൂന്നേമുക്കാൽ=>3 3/4} കിലോ മീൻ കിട്ടി.
+fraction	handwritten	ശമ്പളത്തിൻ്റെ {മൂന്നിൽ ഒന്ന്=>1/3} വാടകയ്ക്ക് പോകും.
+variant	handwritten	ക്ലാസ്സിൽ {ഒൻപത്=>9} കുട്ടികളെ ഉള്ളൂ.
+variant	handwritten	ടിക്കറ്റിന് {അമ്പതു=>50} രൂപയാണ്.
+variant	handwritten	എനിക്ക് {പത്തു=>10} മിനിറ്റ് തരൂ.
+unchanged	handwritten	അവൻ ഒന്ന് ചിരിച്ചു.
+unchanged	handwritten	അവിടെ ഒരു പൂച്ച ഇരിക്കുന്നുണ്ട്.
+unchanged	handwritten	ഞങ്ങൾ രണ്ടുപേരും ഒരുമിച്ച് പോയി.
+out_of_scope	handwritten	ജനുവരി {ഇരുപത്തിയാറ്=>26} അവധിയാണ്.
+out_of_scope	handwritten	അവൻ ഓട്ടത്തിൽ രണ്ടാം സ്ഥാനം നേടി.
+out_of_scope	handwritten	ഒരു ചായയ്ക്ക് പത്തുരൂപ മതി.
+out_of_scope	handwritten	രാവിലെ {ഒമ്പത്=>9} മണി {മുപ്പത്=>30} മിനിറ്റിന് ട്രെയിൻ വരും.
+# Transcripts below: AI4Bharat IndicVoices (CC BY 4.0), https://huggingface.co/datasets/ai4bharat/IndicVoices; numbers marked up, text unchanged.
+small	indicvoices:valid:1716	{രണ്ട്=>2} ബട്ടർ നാൻ മസാലയുടെയും പിന്നെ ഒരു ചിക്കൻ കറിയുടെയും
+small	indicvoices:train:194469	{തൊണ്ണൂറ്=>90} ശതമാനം ആൾക്കാരും ഇന്റർനെറ്റ് യൂസ് ചെയ്യുന്നവരാന്ന്
+small	indicvoices:train:145619	ആ അപ്പം നമുക്ക് അവിടെ ഒരു {പതിനഞ്ച്=>15} പേരുടെ അടുത്ത് ഉണ്ടാവും
+small	indicvoices:valid:3550	ഇച്ചിരി ഉള്ളിലോട്ടേ കിട്ടത്തുള്ളല്ലേ {അൻപത്=>50} സെൻറ്റ് ആണോ
+small	indicvoices:train:106581	കല്യാണം കഴിഞ്ഞിട്ട് {രണ്ട്=>2} വർഷമായി
+small	indicvoices:valid:3776	വറ്റ വറ്റ ഒരു വറ്റ ഒരു {അഞ്ച്=>5} കിലോ
+small	indicvoices:train:168432	{എട്ട്=>8} കളിക്കാരിൽ താഴെയുള്ള ഒരു ടീമിന് ഒരു കളി തുടങ്ങാനാവില്ല
+small	indicvoices:train:58063	മഴക്കാലം മഞ്ഞുകാലം വേനൽക്കാലം ഇങ്ങനെ {മൂന്ന്=>3} കാലാവസ്ഥയാണ് ഇന്ത്യയിൽ അനുഭവപ്പെടുന്നത്
+small	indicvoices:train:174225	നമ്മുടെ വോട്ടിങ്ങ് ശതമാനമൊക്കെ ഇത്രയും കുറയില്ല എന്നെപ്പോഴും തോന്നാറുണ്ട് {അറുപത്=>60} ശതമാനം മാത്രമായിരുന്നു ഇപ്രാവശ്യത്തെ വോട്ടിങ്ങ് ശതമാനം
+small	indicvoices:valid:4427	ആണല്ലേ അവർ പറയുന്നത് {നാൽപ്പത്തി അഞ്ച്=>45} ആണല്ലേ
+small	indicvoices:valid:1436	പ്ലസ് ടുവിൽ {അൻപത്തി എട്ട്=>58} പെർസെന്റ് ഉണ്ട്
+small	indicvoices:valid:4294	ആ ഓക്കെ ഓക്കെ {പതിനഞ്ച്=>15} സെന്റ് ആണല്ലേ ഉള്ളത്
+small	indicvoices:valid:3204	മത്തിക്ക് ഒരു കിലോയ്ക്ക് {എൺപത്=>80} രൂപ ആണ് വരുന്നത്
+small	indicvoices:train:199805	അപ്പം {ഏഴ്=>7} പേർക്ക് കംഫോർട്ടബിളായിട്ട് വളരെ സുസ്ഥിരവും സമാധാനവുമായിട്ട് യാത്ര ചെയ്യാൻ പറ്റുന്നൊരു ക്യാബാണ് ഞങ്ങൾക്ക് വേണ്ടത്
+large	indicvoices:train:299977	മൊത്തമൊരു {അറുന്നൂറ്=>600} പേര് കാണും
+large	indicvoices:train:109379	എൻ്റെ മേഘാലയ റൂറൽ ബാങ്ക് അക്കൗണ്ട് ബാലൻസ് പരിശോധിച്ച് എനിക്ക് {മുപ്പതിനായിരം=>30000} രൂപ ലഭിച്ചോ എന്ന് സ്ഥിതീകരിക്കുക
+large	indicvoices:valid:1680	ലണ്ടൻ ഡയറി കുൽഫി ഐസ്ക്രീം ഉൽപ്പന്നം {മുന്നൂറ്=>300} രൂപയ്ക്ക് ലഭ്യമാണോ
+large	indicvoices:train:109382	{ഒൻപതിനായിരം=>9000} രൂപയുടെ ഒരു ഇടപാട് നടത്താൻ ആവശ്യമായ പണം എൻ്റെ സൗരാഷ്ട്ര ഗ്രാമീൺ ബാങ്ക് അക്കൗണ്ടിലുണ്ടോ
+large	indicvoices:train:245113	ഈ ക്യൂ ആർ കോഡ് സ്കാൻ ചെയ്ത് {അറുപതിനായിരം=>60000} രൂപ അടയ്ക്കാമോ
+large	indicvoices:train:119301	രണ്ടും കൂടിയിട്ട് {പതിനാറായിരം=>16000} രൂപയാവും
+large	indicvoices:train:263118	എനിക്ക് {ആയിരത്തി അഞ്ഞൂറ്=>1500} മില്ലി റിൻ അല ഫാബ്രിക് വൈറ്റ്നർ വാങ്ങണം
+large	indicvoices:valid:2949	{പതിനായിരം=>10000} രൂപയ്ക്ക് ഫൈവ് ജി ഫോണോ തട്ടിപ്പാണോ
+large	indicvoices:train:258658	ആ എല്ലാം കൂടി എല്ലാം കൂടി {ആറായിരം=>6000} രൂപ
+large	indicvoices:train:189419	ആണോ അപ്പം മാഡം നമ്മൾ സാധാരണ ഒരു ഗുരുവായൂർ ട്രിപ്പിന് നമ്മൾ വാങ്ങിക്കുന്നത് {ഏഴായിരം=>7000} രൂപയാണ്
+large	indicvoices:train:84328	മദർ ഹെൽപ്പേജ് എൻ ജി ഓകളുടെ പട്ടികയിൽ ഉണ്ടെങ്കിൽ ദയവായി അതിന് {എണ്ണൂറ്=>800} രൂപ സംഭാവന ചെയ്യുക
+large	indicvoices:valid:3679	ആ അത് ഒരു {അഞ്ഞൂറ്=>500} രൂപായ്ക്ക് തരുമോ
+large	indicvoices:train:86908	എൻ്റെ ഓക്സിജൻ എക്കൗണ്ടിൽ {ഇരുന്നൂറ്=>200} രൂപയിൽ കൂടുതൽ ഉണ്ടോ
+large	indicvoices:train:298447	ഇപ്പം ഈ സമയത്താണെങ്കിൽപ്പോലും ഒരു കിലോ സവാളയ്ക്ക് {നൂറ്=>100} രൂപ വിലയാ
+lakh_crore	indicvoices:train:108144	{ഒന്നര ലക്ഷം=>150000} രൂപയാണ് സർ
+lakh_crore	indicvoices:train:106534	പ്രൊസീജിയേർസ് ഡൊണേഷൻ ട്വൻറ്റി തൗസൻഡ് ആണ് ഞങ്ങളിപ്പോൾ വാങ്ങുന്നത് ഫീസ് {രണ്ട് ലക്ഷം=>200000} വരുന്നുണ്ട്
+lakh_crore	indicvoices:train:108124	{അഞ്ച് ലക്ഷത്തി അറുപത്തി അയ്യായിരത്തി മുന്നൂറ്റി ഇരുപത്തിയൊന്ന്=>565321}
+fraction	indicvoices:train:97462	{കാൽ=>1/4} കിലോ ആ ആ ഇഞ്ചി ഇഞ്ചിക്ക് എത്രയുണ്ട് റേറ്റ്
+fraction	indicvoices:valid:3207	ആ അങ്ങ് അതിന് {ഒന്നര=>1 1/2} കിലോയ്ക്ക് {ഇരുന്നൂറ്=>200} വരും
+variant	indicvoices:valid:3668	ആ ഞങ്ങൾക്ക് ഇവിടെ {പത്തു=>10} രൂപ കൊടുത്താൽ മതി വെട്ടി തരുന്നതിന് എത്ര എണ്ണം കാണും
+variant	indicvoices:valid:3129	ഞങ്ങൾ മൊത്തം {ഏഴു=>7} പേർ
+variant	indicvoices:train:253127	ഞാൻ നിങ്ങളെ {രണ്ടു=>2} പ്രാവശ്യം കോൺടാക്ട് ചെയ്തിട്ടുണ്ടായിരുന്നു വിളിച്ചിട്ട് കിട്ടിയില്ല
+variant	indicvoices:train:119325	അപ്പം ഒരു ക്യാഷ് ഞാനൊരു {പത്തു=>10} മിനിറ്റിനു ശേഷം ഇട്ടാൽ മതിയോ
+variant	indicvoices:train:299211	ഒരു സെൻറിന് {മൂന്നു ലക്ഷം=>300000}
+variant	indicvoices:valid:2821	{നാപ്പത്ത്നാലായിരം=>44000} രൂപ അല്ലെ ഓക്കെ ഓക്കെ
+multiple	indicvoices:train:330443	ഇപ്പോൾ അതിനുശേഷം {ഇരുപത്തിയഞ്ച്=>25} പൈസ {അമ്പത്=>50} പൈസയൊക്കെ മറ്റ് ലോഹങ്ങൾ കൊണ്ടാണ് ഇവിടെ നിർമ്മിച്ചിരിക്കുന്നത്
+multiple	indicvoices:train:77180	{മുന്നൂറ്റി മുപ്പത്=>330} ഗ്രാം രംഗീല ക്രിയേറ്റീവ് ക്ലേ പായ്ക്ക് വില {നാന്നൂറ്=>400} രൂപയിൽ കുറവാണോ
+multiple	indicvoices:train:122381	ജനസംഖ്യയുടെ {അമ്പത്തിമൂന്ന്=>53} ശതമാനം പുരുഷന്മാരും {നാൽപ്പത്തേഴ്=>47} ശതമാനം സ്ത്രീകളുമാണ്
+multiple	indicvoices:train:162847	ഹ്മ് {രണ്ട്=>2} {മൂന്ന്=>3} ദിവസായി
+unchanged	indicvoices:train:176745	ആ ഓക്കെ സാർ ഞാൻ ഒന്ന് ചെക്ക് ചെയ്തിട്ട് പറഞ്ഞാൽ മതിയോ
+unchanged	indicvoices:valid:220	ഓക്കേ ഓക്കേ ഞാൻ ഒന്ന് ചെക്ക് ചെയ്തോട്ടെ
+unchanged	indicvoices:train:304735	ആ രേഖകളൊക്കെ ഒന്ന് പറഞ്ഞ് തരികയാണേൽ വളരെ നന്നായിരുന്നേനെ
+unchanged	indicvoices:train:283722	നീ എവിടെ പോയതായിരുന്നു നീ എന്തേ എന്നെയും വിളിക്കാതിരുന്നത്
+unchanged	indicvoices:train:66389	രണ്ടും കൂടി ഒരുമിച്ചാണോ പൊട്ടിക്കുക
+unchanged	indicvoices:train:103340	ആ അപ്പോൾ രണ്ടും ഉറപ്പായിട്ടും കിട്ടുമല്ലോ
+unchanged	indicvoices:train:299236	ആ സാറിൻ്റെ വീട് എവിടെ ആയിരുന്നു
+unchanged	indicvoices:train:271623	ജലക്ഷാമവും വരൾച്ചയും മൃഗങ്ങൾ ചത്തു ഒടുങ്ങുന്നതും ഒക്കെ
+unchanged	indicvoices:valid:1406	ഏറ്റവും പുതിയ ലോകോത്തര വാര്ത്തകൾ വായിക്കുക
+unchanged	indicvoices:train:149728	മൃഗാശുപത്രിയിൽനിന്ന് നമുക്ക് പകുതി വിലയ്ക്ക് സബ്സിഡി അവർ സബ്സിഡിയായിട്ട് നമുക്ക് ലഭിക്കാറുണ്ട്
+out_of_scope	indicvoices:train:178934	നാളെ ഉച്ചയ്ക്ക് {രണ്ട്=>2} മണിക്കുള്ള ജന്മദിനപ്പാർട്ടി ഇല്ലാതാക്കുക
+out_of_scope	indicvoices:train:198049	ഡിസംബർ {പത്ത്=>10} {ആയിരത്തിത്തൊള്ളായിരത്തി തൊണ്ണൂറ്റെട്ട്=>1998}
+out_of_scope	indicvoices:valid:1135	എൻ്റെ രണ്ടാമത്തെ പ്രൊഡക്റ്റ് ഫ്ലാസ്ക് കണ്ടെയ്നർ ആണ് പക്ഷെ ഞാൻ അതിൽ തീരെ സംതൃപ്തനല്ല
+out_of_scope	indicvoices:train:281475	അതിന് ഒന്നാം സ്ഥാനം മയക്കു മരുന്നാണ്
+out_of_scope	indicvoices:train:301797	ഞങ്ങള്ക്ക് ഒരു ഇരുപത്തിയെട്ടാം തീയതി

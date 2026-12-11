@@ -9,6 +9,8 @@
 - `src/`: `lib.rs` (public `Normalizer`, `AppError`), `runtime.rs` (WFST execution), `bin/normalize.rs` (Rust CLI).
 - `wfst/ml/`: Malayalam grammar package: `data/numbers.tsv` vocabulary, `rules/numbers/` grammar, `postprocess.py` fraction-marker decoding, `assets/numbers.fst` generated graph, `tests/` Python tests and shared fixture TSVs.
 - `tests/`: Rust integration tests: `numbers.rs`, `decimals.rs`, and `fractions.rs` (fixtures/category checks), `number_composition.rs` (independent oracle), `sentences.rs` (sentences and CLI).
+- `eval/ml.tsv` and `examples/eval.rs`: accuracy and speed evaluation, run with `cargo run --release --example eval`. `{spoken=>written}` marks each number. It is a score, not a pass/fail test.
+- `docs/`: images used by the README.
 - `tools/`: `compile.py` builds/checks the asset; `normalize.py` runs one input against the saved asset.
 - Root: `CONTRIBUTING.md` (contributor workflow and versioning), `Cargo.toml`/`Cargo.lock` (Rust deps), `requirements.txt` (pinned Python deps), `pyproject.toml` (strict mypy config only).
 
@@ -44,7 +46,7 @@ cargo test
 - Rust sentence/API/CLI coverage: `cargo test --test sentences`; decimal-specific checks: `cargo test --test decimals`.
 
 ## Tests And Grammar Traps
-- `wfst/ml/data/numbers.tsv` is the only mapping TSV: three nonempty headerless columns, category/spoken/output. Categories encode different composition roles; do not flatten or split the vocabulary by rule.
+- `wfst/ml/data/numbers.tsv` is the only mapping TSV: three nonempty headerless columns, category/spoken/output. `<eps>` in the output column means deletion; an actually empty field is invalid. Categories encode different composition roles; do not flatten or split the vocabulary by rule.
 - Shared fixtures are `wfst/ml/tests/numbers.tsv`, `decimals.tsv`, and `fractions.tsv`: two nonempty headerless columns, spoken/expected. Python discovers fixture TSVs; Rust explicitly embeds each in its category test. Adding a TSV does not automatically add Rust coverage.
 - Keep `numbers.tsv` fixtures to novel whole-number combinations, not copied mapping/plan examples or sentences. Boundary/preservation cases belong in test code, not entity-only fixture TSVs.
 - `tests/sentences.rs` owns the combined sentence list, library checks, and CLI checks, including feeding normalized output back through the CLI. `tests/decimals.rs` and `tests/fractions.rs` are category-specific. These are regression examples, not a collected ASR corpus.
@@ -53,12 +55,22 @@ cargo test
 - Preserve fixed-width remainder padding and positive-only scale components; otherwise large numbers lose place values. Rewrite cost `1 - matched Unicode character count` favors complete phrases over partial rewrites.
 - Components join across space/tab/NBSP, not LF/CRLF. Marks/joiners remain inside words, and connector punctuation protects identifiers. Escape literal rewrite inputs with `pynini.escape`, especially brackets.
 - Spoken final `േ` for canonical `്` is accepted on complete known numbers everywhere, including standalone words in prose. Do not restore the old expectation that `നാലേ` stays unchanged. Never strip endings from arbitrary words or hardcode full-number aliases.
-- That ending rule is applied after whole-number composition: endings inside scale multipliers such as `നാലേ ലക്ഷം` are not fully composed. Do not claim internal-component coverage without extending the rule and tests.
+- Spoken final `ു` is accepted on complete known numbers and on lakh/crore counts (`മൂന്നു ലക്ഷം`), but never on standalone `ഒന്നു`, which usually means "just".
+- That `േ` ending rule is applied after whole-number composition: endings inside scale multipliers such as `നാലേ ലക്ഷം` are not fully composed. Do not claim internal-component coverage without extending the rule and tests.
 - Decimals require an integer and horizontal whitespace around `പോയിന്റ്` or `ദശാംശം`; fractional input is one whole-number reading or individual digits. Preserve all spoken fractional zeros. Signs, omitted integers, and mixed grouped/digit readings need separate agreement.
 - Fractions preserve components without reduction, including `0/7`, `5/3`, and `2/4`. `ബാർ` uses full-range whole-number operands with a positive denominator; denominator-first readings use denominators 1-100 and whitespace before the numerator, except fused `-ിലൊന്ന്` fixes the numerator at 1. Mixed joins restore final virama for fused halves and reuse long-e numbers for fused/spaced quarters. Plain integer/fraction-word adjacency preserves the word and whitespace. Do not feed a fraction-augmented graph into the decimal builder.
+- Denominator-first numerators also accept contextual `ഒരു` as 1: `നാലിൽ ഒരു` and `നാലിൽ ഒരു ഭാഗം` both become `1/4`. Load it from `contextual_one` in `numbers.tsv` through the shared `CONTEXTUAL_ONE` transducer used by scale counts; ordinary prose such as `ഒരു ദിവസം` remains unchanged.
+- Every denominator-first fraction accepts optional exact `ഭാഗം` after the numerator, including fused numerator-one forms. Require horizontal whitespace before the suffix; `നാലിൽ മൂന്ന് ഭാഗം` becomes `3/4`. Load `ഭാഗം` → `<eps>` from `fraction_suffixes` in `numbers.tsv`. Preserve inflected words: `നാലിൽ മൂന്ന് ഭാഗവും` becomes `3/4 ഭാഗവും`.
+- Use `അര` for numeric half forms. Preserve the ordinary noun `പകുതി` as prose, including `പകുതി വഴി എത്തി`, `ഞാൻ പകുതി കഴിച്ചു`, and forms before lakh/crore; do not add it as a fraction alias.
 - Fractional lakh/crore amounts concatenate a bounded whole prefix (1-99) and a fixed scale ending from `numbers.tsv`; bare common fractions emit just the ending. Keep remainder addition and fractional lakh inside crore expressions out of this rule, and do not promote these forms into decimal/bar operands.
 
 ## Failure log
+- Update the active fraction rules in `AGENTS.md` when supported forms or prose-preservation decisions change.
+- Keep contextual `ഒരു` and fraction suffix vocabulary in `numbers.tsv`; use `<eps>` outputs for deletion instead of hardcoded Python words.
+- Reuse one shared contextual `ഒരു` → `1` transducer for scale counts and denominator-first numerators.
+- Preserve `പകുതി` as prose rather than treating this ordinary noun as a numeric half alias.
+- Treat `ഭാഗം` as an optional suffix of any denominator-first fraction, rather than tying it to numerator `ഒരു`.
+- Allow fresh-graph regression commands time to build the sentence WFST; a one-second shell timeout kills the check before it can report results.
 - Test spoken endings across standalone, spaced, fused, and multi-scale numbers with and without decimal markers; canonical fixtures alone do not establish colloquial coverage.
 - Keep Rust sentence and CLI regressions together in `tests/sentences.rs` so the README's focused command covers every supported number category.
 - Judge grammar output only on phrases Malayalam speakers actually say; faithful conversion of ambiguous input (e.g. `പത്ത് അഞ്ച്` -> `10 5`) is correct, not a bug.
@@ -77,3 +89,6 @@ cargo test
 - Anchor package include paths such as `/LICENSE` at the crate root to avoid bundling matching files from `.venv`.
 - Run package verification separately from Rust tests when sharing `target/`; package builds can invalidate artifacts needed by doctests.
 - Keep `Normalizer` debug formatting graph-free so application structs can derive `Debug` without dumping the WFST.
+- Store every encoding of a spelling that looks identical on screen, such as `പോയിന്റ്`/`പോയിൻ്റ്` and `ഒന്‍പത്`/`ഒൻപത്`; compare code points, not appearance.
+- Write eval answers by hand before running the ITN; never copy them from its output, and leave transcript spelling unchanged.
+- Re-read `eval/ml.tsv` before editing it; the owner edits it at the same time.

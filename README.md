@@ -44,7 +44,7 @@ Add this dependency to your application's `Cargo.toml`:
 
 ```toml
 [dependencies]
-itn-indic = "0.1.0"
+itn-indic = "0.1.1"
 ```
 
 Requires Rust 1.90 or newer. The compiled graph is bundled with the crate and embedded in your application's executable. No repository checkout, Python, Pynini, native OpenFst, or separate graph files are needed to build or run your application.
@@ -192,12 +192,44 @@ cargo run -- "ഒന്നര കിലോ അരി വേണം."
 # Output: 1 1/2 കിലോ അരി വേണം.
 ```
 
-Fractions keep their spoken components without reduction: `രണ്ട് ബാർ നാല്` becomes `2/4`. Denominator-first forms such as `നാലിൽ മൂന്ന്` become `3/4`, with denominators limited to 1-100; bar forms use the full existing number range. Fused numerator-one forms also work: `മൂന്നിലൊന്ന്` becomes `1/3`, and `അഞ്ചിലൊന്ന്` becomes `1/5`. Other numerators still require whitespace.
+Fractions keep their spoken components without reduction: `രണ്ട് ബാർ നാല്` becomes `2/4`. Denominator-first forms such as `നാലിൽ മൂന്ന്` become `3/4`, with denominators limited to 1-100; bar forms use the full existing number range. Fused numerator-one forms also work: `മൂന്നിലൊന്ന്` becomes `1/3`, and `അഞ്ചിലൊന്ന്` becomes `1/5`. Denominator-first forms accept optional `ഭാഗം` after any numerator, and contextual `ഒരു` for 1: `നാലിൽ ഒരു ഭാഗം` becomes `1/4`, and `നാലിൽ മൂന്ന് ഭാഗം` becomes `3/4`. Other numerators still require whitespace.
 
 Internally, denominator-first fractions use markers U+E000-U+E002 and a small post-processing step in both Python and Rust to swap the digit strings. This keeps the graph compact without reducing the supported number ranges. These markers are rejected in user input; malformed graph markers raise an error rather than appearing in the result.
 
-Mixed numbers require explicit joins such as `രണ്ടര` or `രണ്ടേ കാൽ`. Plain adjacency preserves the word: `അഞ്ച് കാൽ മേശ` becomes `5 കാൽ മേശ`, not `5 1/4 മേശ`. Standalone `അര കിലോ` still becomes `1/2 കിലോ`.
+Mixed numbers require explicit joins such as `രണ്ടര` or `രണ്ടേ കാൽ`. Plain adjacency preserves the word: `അഞ്ച് കാൽ മേശ` becomes `5 കാൽ മേശ`, not `5 1/4 മേശ`. Standalone `അര കിലോ` still becomes `1/2 കിലോ`; the ordinary noun `പകുതി` remains prose.
 
 Before lakh or crore, fractional counts use fixed digit endings: `രണ്ടര ലക്ഷം രൂപ` becomes `250000 രൂപ`, and `മൂന്നേ മുക്കാൽ കോടി` becomes `37500000`. Whole counts follow the existing 1-99 limit; bare `അര ലക്ഷം` becomes `50000`. Extra remainders and fractional lakh amounts inside crore expressions are not combined.
 
 The Rust command uses the embedded `numbers.fst`, prints the normalized text.
+
+### Step 7: Run The Evaluation
+
+The tests check that known cases still work. The evaluation gives a score on 98 handwritten and real spoken sentences:
+
+```sh
+cargo run --release --example eval
+```
+
+Keep `--release`; debug timings are misleading. If you changed the grammar, run `python tools/compile.py` first.
+
+It prints each failure with its line in `eval/ml.tsv`, then accuracy by category, load time, and time per sentence. Failures do not stop the run.
+
+Sample output, shortened; your scores and timings may differ:
+
+![Sample evaluation output: two failures, then 82/88 sentences correct with scores by category and timings](docs/eval-results.png)
+
+| Result | Meaning |
+|--------|---------|
+| `Missed` | The number was left as words |
+| `Wrong` | The number was converted incorrectly or only partly |
+| `FalseRewrite` | Text that should stay unchanged was changed |
+| `out_of_scope` | Unsupported text such as dates, times, and signs; reported but not counted in the score |
+
+To add a sentence, add a line to `eval/ml.tsv` with three tab-separated columns: category, source, and text. Mark each number as `{spoken=>written}`; a sentence without marks must stay unchanged:
+
+```text
+small	handwritten	{ഇരുപത്തി അഞ്ച്=>25} കുട്ടികൾ വന്നു.
+unchanged	handwritten	എനിക്ക് ഒരു ചായ വേണം.
+```
+
+Write the answer by hand before running the evaluation; do not copy it from the output. The real sentences come from [AI4Bharat IndicVoices](https://huggingface.co/datasets/ai4bharat/IndicVoices) (CC BY 4.0).
