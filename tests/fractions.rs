@@ -44,6 +44,30 @@ fn common_fractions_and_leg_spelling() -> Result<(), Box<dyn std::error::Error>>
 }
 
 #[test]
+fn pakuthi_is_preserved_as_prose() -> Result<(), Box<dyn std::error::Error>> {
+    let normalizer = Normalizer::new("ml")?;
+    for input in [
+        "പകുതി വഴി എത്തി",
+        "ഞാൻ പകുതി കഴിച്ചു",
+        "ബാക്കി പകുതി കഴിച്ചു.",
+        "പകുതി",
+        "പകുതി ലക്ഷം",
+        "പകുതി കോടി",
+        "  പകുതി\tവഴി എത്തി.\n",
+        "0005\tപകുതി",
+    ] {
+        let actual = normalizer.normalize(input)?;
+        assert_eq!(actual, input, "input: {input:?}");
+        assert_eq!(
+            normalizer.normalize(&actual)?,
+            actual,
+            "idempotence: {input:?}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
 fn productive_mixed_joins_reuse_complete_whole_numbers() -> Result<(), Box<dyn std::error::Error>> {
     let normalizer = Normalizer::new("ml")?;
     for (input, expected) in [
@@ -375,14 +399,16 @@ fn bar_operands_cover_the_existing_number_range_without_reduction()
                 "idempotence: {input}"
             );
         }
-        let input = format!("നൂറിൽ {numerator}");
-        let actual = normalizer.normalize(&input)?;
-        assert_eq!(actual, format!("{n}/100"), "input: {input}");
-        assert_eq!(
-            normalizer.normalize(&actual)?,
-            actual,
-            "idempotence: {input}"
-        );
+        for suffix in ["", " ഭാഗം"] {
+            let input = format!("നൂറിൽ {numerator}{suffix}");
+            let actual = normalizer.normalize(&input)?;
+            assert_eq!(actual, format!("{n}/100"), "input: {input}");
+            assert_eq!(
+                normalizer.normalize(&actual)?,
+                actual,
+                "idempotence: {input}"
+            );
+        }
     }
     Ok(())
 }
@@ -461,7 +487,10 @@ fn every_denominator_from_one_through_one_hundred_has_an_independent_oracle()
         let stem = word.strip_suffix('്').expect("canonical final virama");
         for (input, expected) in [
             (format!("{stem}ിൽ മൂന്ന്"), format!("3/{denominator}")),
+            (format!("{stem}ിൽ മൂന്ന് ഭാഗം"), format!("3/{denominator}")),
             (format!("{stem}ിലൊന്ന്"), format!("1/{denominator}")),
+            (format!("{stem}ിൽ ഒരു"), format!("1/{denominator}")),
+            (format!("{stem}ിൽ ഒരു ഭാഗം"), format!("1/{denominator}")),
         ] {
             let actual = normalizer.normalize(&input)?;
             assert_eq!(actual, expected, "input: {input}");
@@ -499,6 +528,46 @@ fn every_denominator_from_one_through_one_hundred_has_an_independent_oracle()
 }
 
 #[test]
+fn optional_part_word_respects_phrase_boundaries() -> Result<(), Box<dyn std::error::Error>> {
+    let normalizer = Normalizer::new("ml")?;
+    for input in [
+        "നാലിൽ ഭാഗം",
+        "നാലിൽ ഒരുഭാഗം",
+        "നാലിൽഒരു ഭാഗം",
+        "id_നാലിൽ ഒരു ഭാഗം",
+        "നൂറ്റൊന്നിൽ ഒരു ഭാഗം",
+        "പൂജ്യത്തിൽ ഒരു ഭാഗം",
+        "നാലിൽ, ഒരു ഭാഗം",
+        "ഒരു ഭാഗം",
+        "ഒരു ദിവസം കാണാം.",
+    ] {
+        assert_eq!(normalizer.normalize(input)?, input, "input: {input}");
+    }
+    for (input, expected) in [
+        ("നാലിൽ ഒരു ഭാഗങ്ങൾ", "1/4 ഭാഗങ്ങൾ"),
+        ("നാലിൽ ഒരു ഭാഗം_id", "1/4 ഭാഗം_id"),
+        ("നാലിൽ മൂന്ന് ഭാഗവും", "3/4 ഭാഗവും"),
+        ("നാലിൽ മൂന്ന് ഭാഗങ്ങൾ", "3/4 ഭാഗങ്ങൾ"),
+        ("നാലിൽ മൂന്ന് ഭാഗം_id", "3/4 ഭാഗം_id"),
+        ("നാലിൽ മൂന്ന്, ഭാഗം", "3/4, ഭാഗം"),
+        ("നാലിൽ മൂന്ന്ഭാഗം", "നാലിൽ മൂന്ന്ഭാഗം"),
+        ("id_നാലിൽ മൂന്ന് ഭാഗം", "id_നാലിൽ 3 ഭാഗം"),
+        ("നൂറ്റൊന്നിൽ മൂന്ന് ഭാഗം", "നൂറ്റൊന്നിൽ 3 ഭാഗം"),
+        ("നാലിലൊന്ന് ഭാഗം", "1/4"),
+        ("[നാലിൽ ഒരു ഭാഗം], (അഞ്ചിൽ രണ്ട് ഭാഗം)!", "[1/4], (2/5)!"),
+    ] {
+        let actual = normalizer.normalize(input)?;
+        assert_eq!(actual, expected, "input: {input}");
+        assert_eq!(
+            normalizer.normalize(&actual)?,
+            actual,
+            "idempotence: {input}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
 fn spoken_endings_remain_valid_on_complete_fraction_components()
 -> Result<(), Box<dyn std::error::Error>> {
     let normalizer = Normalizer::new("ml")?;
@@ -517,6 +586,7 @@ fn spoken_endings_remain_valid_on_complete_fraction_components()
         for (input, expected) in [
             (format!("{word} ബാർ {word}"), format!("{value}/{value}")),
             (format!("നാലിൽ {word}"), format!("{value}/4")),
+            (format!("നാലിൽ {word} ഭാഗം"), format!("{value}/4")),
             (format!("{word} അര"), format!("{value} അര")),
             (format!("{word} കാൽ"), format!("{value} 1/4")),
             (format!("{word} മുക്കാൽ"), format!("{value} 3/4")),
@@ -540,6 +610,8 @@ fn joins_horizontal_spacing_but_not_line_breaks() -> Result<(), Box<dyn std::err
         for (input, expected) in [
             (format!("രണ്ട്{separator}ബാർ{separator}മൂന്ന്"), "2/3"),
             (format!("നാലിൽ{separator}രണ്ട്"), "2/4"),
+            (format!("നാലിൽ{separator}ഒരു{separator}ഭാഗം"), "1/4"),
+            (format!("അഞ്ചിൽ{separator}രണ്ട്{separator}ഭാഗം"), "2/5"),
             (format!("രണ്ടേ{separator}കാൽ"), "2 1/4"),
             (format!("രണ്ടേ{separator}മുക്കാൽ"), "2 3/4"),
             (
@@ -562,6 +634,18 @@ fn joins_horizontal_spacing_but_not_line_breaks() -> Result<(), Box<dyn std::err
             (format!("രണ്ട്{separator}ബാർ മൂന്ന്"), format!("2{separator}ബാർ 3")),
             (format!("രണ്ട് ബാർ{separator}മൂന്ന്"), format!("2 ബാർ{separator}3")),
             (format!("നാലിൽ{separator}രണ്ട്"), format!("നാലിൽ{separator}2")),
+            (
+                format!("നാലിൽ{separator}ഒരു ഭാഗം"),
+                format!("നാലിൽ{separator}ഒരു ഭാഗം"),
+            ),
+            (
+                format!("നാലിൽ ഒരു{separator}ഭാഗം"),
+                format!("1/4{separator}ഭാഗം"),
+            ),
+            (
+                format!("നാലിൽ മൂന്ന്{separator}ഭാഗം"),
+                format!("3/4{separator}ഭാഗം"),
+            ),
             (format!("രണ്ടേ{separator}കാൽ"), format!("2{separator}1/4")),
             (format!("രണ്ടേ{separator}മുക്കാൽ"), format!("2{separator}3/4")),
             (format!("പൂജ്യം{separator}അര"), format!("0{separator}1/2")),
@@ -660,7 +744,6 @@ fn unsupported_forms_keep_existing_partial_rewriting() -> Result<(), Box<dyn std
         ("നാലിലൊന്ന് ബാർ മൂന്ന്", "1/4 ബാർ 3"),
         ("നാലിൽ", "നാലിൽ"),
         ("നാല് ഭാഗം മൂന്ന്", "4 ഭാഗം 3"),
-        ("നാലിൽ മൂന്ന് ഭാഗം", "3/4 ഭാഗം"),
         ("അര ബാർ മൂന്ന്", "1/2 ബാർ 3"),
         ("രണ്ട് ബാർ അര", "2 ബാർ 1/2"),
         ("രണ്ട്  മൂന്ന് ബാർ നാല്", "2  3/4"),

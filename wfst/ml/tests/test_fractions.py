@@ -40,6 +40,18 @@ class FractionTests(unittest.TestCase):
         self.check("അരിവാൾ കാലിൽ തട്ടി.", "അരിവാൾ കാലിൽ തട്ടി.")
         self.check("അര കിലോ", "1/2 കിലോ")
 
+    def test_pakuthi_is_preserved_as_prose(self) -> None:
+        for text in (
+            "പകുതി വഴി എത്തി", "ഞാൻ പകുതി കഴിച്ചു", "ബാക്കി പകുതി കഴിച്ചു.",
+            "പകുതി", "പകുതി ലക്ഷം", "പകുതി കോടി", "  പകുതി\tവഴി എത്തി.\n",
+            "0005\tപകുതി",
+        ):
+            self.check(text, text)
+        self.check(
+            "ഞാൻ പകുതി കഴിച്ചു; അര കിലോ ബാക്കി.",
+            "ഞാൻ പകുതി കഴിച്ചു; 1/2 കിലോ ബാക്കി.",
+        )
+
     def test_productive_joins_reuse_whole_numbers(self) -> None:
         for value in list(range(1, 101)) + [125, 999, 1001, 200005, 10000001, 999999999]:
             word = spoken(value)
@@ -120,6 +132,7 @@ class FractionTests(unittest.TestCase):
                 ("നാലിൽ മൂന്ന്", "3/4"),
             ):
                 self.check(f"{text}{separator}അര", f"{expected}{separator}1/2")
+                self.check(f"{text}{separator}പകുതി", f"{expected}{separator}പകുതി")
             self.check(
                 f"നൂറ്റി{separator}അഞ്ച്{separator}കാൽ", f"105{separator}കാൽ",
             )
@@ -129,9 +142,11 @@ class FractionTests(unittest.TestCase):
             word = spoken(denominator)
             self.assertTrue(word.endswith("്"))
             for numerator in (0, 3, 325, 999999999):
-                self.check(
-                    f"{word[:-1]}ിൽ {spoken(numerator)}", f"{numerator}/{denominator}",
-                )
+                for suffix in ("", " ഭാഗം"):
+                    self.check(
+                        f"{word[:-1]}ിൽ {spoken(numerator)}{suffix}",
+                        f"{numerator}/{denominator}",
+                    )
         for text, expected in (
             ("മൂന്നിൽ ഒന്ന്", "1/3"), ("നാലിൽ രണ്ട്", "2/4"),
             ("പത്തിൽ അഞ്ച്", "5/10"), ("ഇരുപതിൽ അഞ്ച്", "5/20"),
@@ -140,6 +155,51 @@ class FractionTests(unittest.TestCase):
         ):
             self.check(text, expected)
 
+    def test_one_part_out_of_bounded_denominators(self) -> None:
+        for denominator in range(1, 101):
+            word = spoken(denominator)
+            self.assertTrue(word.endswith("്"))
+            self.check(f"{word[:-1]}ിൽ ഒരു ഭാഗം", f"1/{denominator}")
+        for separator in (" ", "  ", "\t", "\u00a0", " \t\u00a0"):
+            self.check(f"  നാലിൽ{separator}ഒരു{separator}ഭാഗം\t", "  1/4\t")
+        for text in (
+            "നാലിൽ ഭാഗം", "നാലിൽ ഒരുഭാഗം",
+            "നാലിൽഒരു ഭാഗം", "id_നാലിൽ ഒരു ഭാഗം",
+            "നൂറ്റൊന്നിൽ ഒരു ഭാഗം", "പൂജ്യത്തിൽ ഒരു ഭാഗം",
+            "നാലിൽ, ഒരു ഭാഗം", "ഒരു ഭാഗം", "ഒരു ദിവസം കാണാം.",
+        ):
+            self.check(text, text)
+        for separator in ("\n", "\r\n"):
+            self.check(f"നാലിൽ{separator}ഒരു ഭാഗം", f"നാലിൽ{separator}ഒരു ഭാഗം")
+            self.check(f"നാലിൽ ഒരു{separator}ഭാഗം", f"1/4{separator}ഭാഗം")
+        self.check("[നാലിൽ ഒരു ഭാഗം], (അഞ്ചിൽ ഒരു ഭാഗം)!", "[1/4], (1/5)!")
+
+    def test_optional_part_word_after_any_numerator(self) -> None:
+        self.check("നാലിൽ മൂന്ന് ഭാഗം", "3/4")
+        self.check("അഞ്ചിൽ രണ്ട് ഭാഗം", "2/5")
+        for numerator in (0, 1, 2, 3, 325, 999999999):
+            for suffix in ("", " ഭാഗം"):
+                self.check(f"നാലിൽ {spoken(numerator)}{suffix}", f"{numerator}/4")
+        for separator in (" ", "  ", "\t", "\u00a0", " \t\u00a0"):
+            self.check(f"  അഞ്ചിൽ{separator}രണ്ട്{separator}ഭാഗം\t", "  2/5\t")
+        for text, expected in (
+            ("നാലിൽ ഒരു", "1/4"),
+            ("നാലിൽ ഒരു ഭാഗങ്ങൾ", "1/4 ഭാഗങ്ങൾ"),
+            ("നാലിൽ ഒരു ഭാഗം_id", "1/4 ഭാഗം_id"),
+            ("നാലിലൊന്ന് ഭാഗം", "1/4"),
+            ("നാലിൽ മൂന്ന് ഭാഗവും", "3/4 ഭാഗവും"),
+            ("നാലിൽ മൂന്ന് ഭാഗങ്ങൾ", "3/4 ഭാഗങ്ങൾ"),
+            ("നാലിൽ മൂന്ന് ഭാഗം_id", "3/4 ഭാഗം_id"),
+            ("നാലിൽ മൂന്ന്, ഭാഗം", "3/4, ഭാഗം"),
+            ("നാലിൽ മൂന്ന്ഭാഗം", "നാലിൽ മൂന്ന്ഭാഗം"),
+            ("id_നാലിൽ മൂന്ന് ഭാഗം", "id_നാലിൽ 3 ഭാഗം"),
+            ("നൂറ്റൊന്നിൽ മൂന്ന് ഭാഗം", "നൂറ്റൊന്നിൽ 3 ഭാഗം"),
+            ("[നാലിൽ മൂന്ന് ഭാഗം], (അഞ്ചിൽ രണ്ട് ഭാഗം)!", "[3/4], (2/5)!"),
+        ):
+            self.check(text, expected)
+        for separator in ("\n", "\r\n"):
+            self.check(f"നാലിൽ മൂന്ന്{separator}ഭാഗം", f"3/4{separator}ഭാഗം")
+
     def test_spoken_endings_in_complete_components(self) -> None:
         for value in (1, 4, 7, 15, 25, 100, 325, 1325, 200325, 10000325):
             word = spoken(value)
@@ -147,6 +207,7 @@ class FractionTests(unittest.TestCase):
             variant = word[:-1] + "േ"
             self.check(f"{variant} ബാർ {variant}", f"{value}/{value}")
             self.check(f"നാലിൽ {variant}", f"{value}/4")
+            self.check(f"നാലിൽ {variant} ഭാഗം", f"{value}/4")
             self.check(f"{variant} അര", f"{value} അര")
 
     def test_fused_one_out_of_each_denominator(self) -> None:
@@ -213,7 +274,6 @@ class FractionTests(unittest.TestCase):
             ("അര ബാർ മൂന്ന്", "1/2 ബാർ 3"),
             ("രണ്ട് ബാർ അര", "2 ബാർ 1/2"),
             ("2 ബാർ മൂന്ന്", "2 ബാർ 3"),
-            ("നാലിൽ മൂന്ന് ഭാഗം", "3/4 ഭാഗം"),
             ("", ""), ("0002/0004 0/7 5/3 2/4 0 1/2", "0002/0004 0/7 5/3 2/4 0 1/2"),
         ):
             self.check(text, expected)
@@ -225,6 +285,10 @@ class FractionEntityTests(unittest.TestCase):
             ("അഞ്ചിൽ ഏഴ്", "\ue0005\ue0017\ue002", "7/5"),
             ("മൂന്നിലൊന്ന്", "\ue0003\ue0011\ue002", "1/3"),
             ("അഞ്ചിലൊന്ന്", "\ue0005\ue0011\ue002", "1/5"),
+            ("നാലിൽ ഒരു ഭാഗം", "\ue0004\ue0011\ue002", "1/4"),
+            ("നാലിൽ മൂന്ന് ഭാഗം", "\ue0004\ue0013\ue002", "3/4"),
+            ("അഞ്ചിൽ രണ്ട് ഭാഗം", "\ue0005\ue0012\ue002", "2/5"),
+            ("നാലിലൊന്ന് ഭാഗം", "\ue0004\ue0011\ue002", "1/4"),
         ):
             with self.subTest(text=text):
                 raw = rewrite.one_top_rewrite(text, fractions)

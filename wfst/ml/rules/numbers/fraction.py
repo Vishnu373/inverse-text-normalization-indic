@@ -3,7 +3,9 @@
 import pynini
 from pynini.lib import pynutil, utf8
 
-from wfst.ml.rules.numbers.cardinal import DIGIT, POSITIVE, SPACE, table
+from wfst.ml.rules.numbers.cardinal import (
+    CONTEXTUAL_ONE, DIGIT, POSITIVE, SPACE, table,
+)
 
 
 def build_fractions(numbers: pynini.Fst) -> pynini.Fst:
@@ -36,6 +38,7 @@ def build_fractions(numbers: pynini.Fst) -> pynini.Fst:
         (utf8.VALID_UTF8_CHAR.star + pynini.cross("ിൽ", "്"))
         @ numbers @ pynini.union(*(str(value) for value in range(1, 101)))
     ).optimize()
+    numerators = numbers | CONTEXTUAL_ONE
     # Restore the denominator ending in fused forms such as മൂന്നിലൊന്ന്.
     fused_one = (
         (utf8.VALID_UTF8_CHAR.star + pynini.cross("ിലൊന്ന്", "ിൽ")) @ denominators
@@ -43,8 +46,9 @@ def build_fractions(numbers: pynini.Fst) -> pynini.Fst:
     # Emit spoken order; post-processing swaps the marked digit strings.
     denominator_first = (
         pynutil.insert("\ue000") + (
-            denominators + pynutil.insert("\ue001") + SPACE + numbers | fused_one
-        ) + pynutil.insert("\ue002")
+            denominators + pynutil.insert("\ue001") + SPACE + numerators
+            | fused_one
+        ) + (SPACE + table("fraction_suffixes")).ques + pynutil.insert("\ue002")
     )
 
     return (

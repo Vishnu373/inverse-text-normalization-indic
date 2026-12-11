@@ -1,14 +1,26 @@
+import tempfile
 import unittest
 from pathlib import Path
 from typing import ClassVar
+from unittest.mock import patch
 
 import pynini
 from pynini.lib import rewrite
 
 from wfst.ml.postprocess import reorder_fractions
 from wfst.ml.rules.numbers import build_graph
-from wfst.ml.rules.numbers.cardinal import build_numbers
+from wfst.ml.rules.numbers.cardinal import build_numbers, table
 from wfst.ml.tests import fixture_paths, read_fixtures
+
+
+class VocabularyTests(unittest.TestCase):
+    def test_explicit_epsilon_output(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "numbers.tsv"
+            path.write_text("fraction_suffixes\tഭാഗം\t<eps>\n", encoding="utf-8")
+            with patch("wfst.ml.rules.numbers.cardinal.DATA", path):
+                suffix = table("fraction_suffixes")
+            self.assertEqual(rewrite.one_top_rewrite("ഭാഗം", suffix), "")
 
 
 class AssetSizeTests(unittest.TestCase):
@@ -49,6 +61,16 @@ class NumbersTests(unittest.TestCase):
                     reorder_fractions(rewrite.one_top_rewrite(pynini.escape(spoken), self.graph)),
                     expected,
                 )
+
+    def test_u_ending_preserves_onnu(self) -> None:
+        for spoken, expected in [
+            ("ഒന്നു നോക്കാം", "ഒന്നു നോക്കാം"),
+            ("രണ്ടു തവണ നോക്കാം", "2 തവണ നോക്കാം"),
+            ("ഇരുപത്തിയൊന്നു തവണ", "21 തവണ"),
+            ("ഇരുപത്തി ആയിരം", "ഇരുപത്തി 1000"),
+        ]:
+            with self.subTest(spoken=spoken):
+                self.assertEqual(rewrite.one_top_rewrite(spoken, self.graph), expected)
 
     def test_consolidated_mapping_file(self) -> None:
         directory = Path(__file__).parents[1] / "data"

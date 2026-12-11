@@ -30,16 +30,25 @@ def table(name: str) -> pynini.Fst:
                 raise ValueError(f"{DATA}:{line}: expected three nonempty TSV fields")
             category, spoken, written = row
             if category == name:
-                pairs.append((spoken, written))
+                pairs.append((spoken, "" if written == "<eps>" else written))
     if not pairs:
         raise ValueError(f"Unknown or empty number category: {name}")
     return pynini.string_map(pairs, input_token_type="byte", output_token_type="byte")
 
 
+CONTEXTUAL_ONE = table("contextual_one")
+
+
+def with_u_ending(graph: pynini.Fst) -> pynini.Fst:
+    """Accept final u, except ഒന്നു, which usually means "just" rather than 1."""
+    ending = utf8.VALID_UTF8_CHAR.star + pynini.cross("ു", "്")
+    return (graph | (ending @ graph @ pynini.difference(DIGIT.plus, "1"))).optimize()
+
+
 def with_spoken_ending(graph: pynini.Fst) -> pynini.Fst:
-    """Accept final long-e only if its virama form belongs to this numeric graph."""
+    """Accept final long-e or u only if its virama form belongs to this numeric graph."""
     ending = utf8.VALID_UTF8_CHAR.star + pynini.cross("േ", "്")
-    return (graph | (ending @ graph)).optimize()
+    return (with_u_ending(graph) | (ending @ graph)).optimize()
 
 
 def build_digits() -> pynini.Fst:
@@ -71,6 +80,8 @@ def build_numbers() -> pynini.Fst:
     large_thousands = (
         table("large_thousand_prefixes")
         | table("tens_prefixes") + table("thousand_units")
+        | table("tens_prefixes") + pynutil.delete("ി") + SPACE
+        + (table("thousand_prefixes") @ pynini.union(*"23456789"))
     )
     digits |= large_thousands + pynini.cross("യിരം", "000")
     digits |= (
@@ -79,7 +90,7 @@ def build_numbers() -> pynini.Fst:
     )
     below_lakh = (digits @ POSITIVE).optimize()
 
-    scale_count = small | pynini.cross("ഒരു", "1")
+    scale_count = with_u_ending(small) | CONTEXTUAL_ONE
     digits |= scale_count + SPACE + pynini.cross("ലക്ഷം", "00000")
     digits |= (
         scale_count + SPACE + pynutil.delete("ലക്ഷത്തി") + SPACE
