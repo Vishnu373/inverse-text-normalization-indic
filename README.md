@@ -1,5 +1,7 @@
 # Inverse Text Normalization for Indian languages
 
+**[Try the live demo](https://vv99-indic-rs-demo.hf.space/)**: speak or upload Malayalam audio and see the numbers written as digits. No setup needed.
+
 ## 1. What The Project Is For
 
 `itn-indic` is a Rust library that implements inverse text normalization (ITN). It targets Indian languages, starting with Malayalam: `അഞ്ച്` becomes `5`.
